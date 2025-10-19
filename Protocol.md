@@ -101,24 +101,11 @@ The `MessageType` field is a one-byte unsigned integer (`uint8_t`).
 - All integers transmitted in IEEE-754 bits stored as `uint32_t`.  
 - All multi-byte integers are big-endian.  
 - Strings are null-terminated; unused buffer space ignored.  
-- Every message starts with a `MessageType` (`uint8_t`).  
+- Every message starts with a `MessageType` (`uint8_t`).    
 
 ---
 
-## 9. EXAMPLE MESSAGE FLOW
-1. Client → Server: `ClientHello`  
-2. Server → Client: `ServerAssignId`  
-3. Server → All Clients: `GameStart`  
-4. Game Loop:  
-    - Client → Server: `ClientInput` / `ClientShoot`  
-    - Server → Clients: `StateUpdate`, `EnemySpawn/Update/Despawn`,  
-      `ProjectileSpawn/Update/Despawn`, `ObstacleSpawn/Despawn`  
-5. Player dies: `PlayerDeath`  
-6. Scores update: `GlobalScore` / `IndividualScore`  
-
----
-
-## 10. MESSAGE FLOW DIAGRAM
+## 9. MESSAGE FLOW DIAGRAM
 
 ```mermaid
 sequenceDiagram
@@ -176,7 +163,63 @@ sequenceDiagram
 
 --- 
 
-## 11. REFERENCES
+## 10. REFERENCES
 [RFC768] User Datagram Protocol (UDP).
 
 [RFC2119] Key words for use in RFCs to indicate requirement levels.
+
+---
+
+## 11. Global Architecture (UML)
+
+Here is the overall structure of the R-Type project :
+
+```mermaid
+graph TD
+
+    subgraph Client
+        R1[Input Handler]
+        R2[Renderer]
+        R3[Network Client]
+        R4[Game State Cache]
+    end
+
+    subgraph Server
+        S1[Network Handler]
+        S2[Game Logic]
+        S3[ECS Engine]
+        S4[Physics & Collisions]
+    end
+
+    subgraph Shared
+        SH1[Protocol Definitions]
+        SH2[Common Structures]
+    end
+
+    R3 <--> |UDP Packets| S1
+
+    R3 --> SH1
+    R3 --> SH2
+    S1 --> SH1
+    S1 --> SH2
+
+    S2 --> S3
+    S3 --> S4
+    S4 --> S3
+
+    R1 --> R4
+    R4 --> R2
+    R4 --> R3
+
+    S2 --> |World updates| S1
+    S1 --> |Entity states| R3
+    R3 --> |Display data| R2
+
+    classDef client fill:#B3E5FC,stroke:#0288D1,stroke-width:1px,color:#000;
+    classDef server fill:#FFCDD2,stroke:#C62828,stroke-width:1px,color:#000;
+    classDef shared fill:#C8E6C9,stroke:#2E7D32,stroke-width:1px,color:#000;
+
+    class R1,R2,R3,R4 client;
+    class S1,S2,S3,S4 server;
+    class SH1,SH2 shared;
+```
