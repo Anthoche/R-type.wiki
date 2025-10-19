@@ -20,6 +20,12 @@
 - SDL2 is robust but verbose.  
 - GLFW is minimal, needs OpenGL/Vulkan for rendering.
 
+**Chosen: Raylib**
+
+Raylib was selected for its simplicity, cross-platform support, and fast prototyping capabilities.
+It provides a clean API and comes with everything needed for 2D/3D game rendering, without extra dependencies or boilerplate code.
+Its educational orientation and active community also make it ideal for an academic project like R-Type.
+
 ---
 
 ## 2️⃣ Package Managers
@@ -30,8 +36,11 @@
 | vcpkg 📦| Git clone, bootstrap | Large, centralized | Fixed, reproducible | ✅ | Excellent      | High       | Medium    |
 | CPM ⚡  | Direct CMake      | Depends on Git    | Branch/tag | ✅ (if lib supports) | Native         | Medium     | Very low |
 
-**Conclusion:**  
-- **vcpkg** chosen for R-Type: simple, robust, multi-platform, credible in academia.
+**Chosen: vcpkg**
+
+We chose vcpkg for its stability, large catalog, and seamless CMake integration.
+It’s officially supported by Microsoft and widely used in C++ ecosystems, making dependency management and reproducible builds straightforward across platforms.
+Its centralized registry and active maintenance ensure reliable builds for both client and server components.
 
 ---
 
@@ -46,8 +55,12 @@
 | WebSocket++     | Modern C++      | ✅    | ✅  | ❌  | ✅ Windows/Linux/macOS | ⭐⭐⭐ | Medium | WebSocket only, for browser clients |
 | SFML Network    | Simple C++ OO   | ❌    | ✅  | ✅  | ✅ Windows/Linux/macOS | ⭐⭐⭐⭐ | Good | Easy for 2D prototypes, limited performance |
 
-**Recommendation for R-Type:**  
-- **Standalone ASIO** for the server: async UDP, high performance, cross-platform.
+**Chosen: ASIO**
+
+We selected ASIO for its high performance, modern C++ API, and native async UDP support — crucial for a fast-paced multiplayer game.
+It is lightweight, header-only, and avoids the heavy Boost dependency, making it easier to integrate and maintain.
+In addition is cross-platform.
+Its proven reliability in real-world network systems aligns perfectly with R-Type’s client-server design.
 
 ---
 
