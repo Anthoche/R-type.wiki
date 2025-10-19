@@ -19,7 +19,7 @@ described in [RFC2119].
 
 - All multi-byte integer fields are transmitted in **network byte order**\
   (big-endian).  
-- Floating-point values are transmitted as the **IEEE-754 bit representation\
+- Integer values are transmitted as the **IEEE-754 bit representation\
   stored in a 32-bit unsigned integer**.  
 - Strings (`clientName`, `jsonData`) are **null-terminated**.  
 
@@ -98,7 +98,7 @@ The `MessageType` field is a one-byte unsigned integer (`uint8_t`).
 ---
 
 ## 8. ENCODING AND DECODING
-- All floats transmitted in IEEE-754 bits stored as `uint32_t`.  
+- All integers transmitted in IEEE-754 bits stored as `uint32_t`.  
 - All multi-byte integers are big-endian.  
 - Strings are null-terminated; unused buffer space ignored.  
 - Every message starts with a `MessageType` (`uint8_t`).  
