@@ -17,11 +17,11 @@ The game communicates through a **custom UDP protocol**, described in the techni
 
 ## 2️⃣ System Requirements
 
-### ✅ Supported Platforms
+**✅ Supported Platforms**<br>
 - Windows 10 / 11  
 - Linux (Ubuntu 22.04+, Arch, etc.)  
 
-### 🧩 Software Requirements
+**🧩 Software Requirements**<br>
 | Component | Minimum Version | Notes |
 |------------|----------------|--------|
 | C++ Standard | C++17 | Required for compilation |
@@ -33,13 +33,13 @@ The game communicates through a **custom UDP protocol**, described in the techni
 
 ## 3️⃣ Installation
 
-### Clone the repository
+**Clone the repository**<br>
 ```bash
 git clone git@github.com:Anthoche/R-type.git
 cd R-type
 ```
 
-### Build the project
+**Build the project**<br>
 ```bash
 mkdir build
 cd build
@@ -47,14 +47,14 @@ cmake ..
 make
 ```
 
-### Binary output
+**Binary output**<br>
 After compilation, you will find the executables here:
 ```
 r-type_server
 r-type_client
 ```
 
-### (Optional) Clean build
+**(Optional) Clean build**<br>
 inside folder build do:
 ```bash
 rm -rf * && cmake .. && make
@@ -64,7 +64,7 @@ rm -rf * && cmake .. && make
 
 ## 4️⃣ Launch Instructions
 
-### 🖥️ Start the Server
+**🖥️ Start the Server**<br>
 Run the server first:
 ```bash
 ./r-type_server <server_port>
@@ -72,7 +72,7 @@ Run the server first:
 The server listens on UDP port **4242** by default.  
 You can specify another port as an argument.
 
-### 🎮 Start the Client
+**🎮 Start the Client**<br>
 Then, connect from one or more clients:
 ```bash
 ./r-type_client <server_ip> <server_port> <name>
@@ -91,7 +91,7 @@ Example:
 R-Type is a cooperative or competitive **space shooter**.  
 Each player controls a spaceship and fights waves of enemies while avoiding collisions and enemy fire.
 
-### 🎮 Controls
+**🎮 Controls**<br>
 
 | Action | Key |
 |---------|----|
@@ -101,7 +101,7 @@ Each player controls a spaceship and fights waves of enemies while avoiding coll
 | Move Right | → / D |
 | Shoot | Space |
 
-### 🧠 Game Objective
+**🧠 Game Objective**<br>
 Destroy as many enemies as possible while avoiding obstacles and enemy projectiles.  
 Scores are tracked per player and globally by the server.
 
@@ -109,13 +109,13 @@ Scores are tracked per player and globally by the server.
 
 ## 6️⃣ Multiplayer Details
 
-### Network Model
+**Network Model**<br>
 - The server is **authoritative**: it manages all game logic.  
 - Clients send **input events** (movement, shoot).  
 - The server sends **state updates** (positions, entities, scores).  
 - Communication uses **UDP packets** as defined in the custom protocol.
 
-### Typical Flow
+**Typical Flow**<br>
 1. Server starts and listens on a UDP port.  
 2. Clients send a `ClientHello` to join.  
 3. Server assigns IDs (`ServerAssignId`).  
@@ -138,7 +138,7 @@ Scores are tracked per player and globally by the server.
 
 ## 8️⃣ Advanced Usage
 
-### Local Testing
+**Local Testing**<br>
 You can test multiple clients locally by running:
 ```bash
 ./r-type_server 4242 &
@@ -146,7 +146,7 @@ You can test multiple clients locally by running:
 ./r-type_client 127.0.0.1 4242 &
 ```
 
-### Headless Mode
+**Headless Mode**<br>
 The server runs without graphics — perfect for deployment or CI testing.
 
 ---
