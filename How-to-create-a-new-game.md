@@ -1,29 +1,29 @@
-# Guide utilisateur — Créer votre propre dossier `Game/` pour un nouveau jeu
+# User Guide — Create your own `Game/` folder for a new game
 
-Ce guide explique comment cloner le jeu d’exemple, structurer votre propre dossier `Game/`, brancher vos scènes et votre logique de jeu à l’Engine existant, puis lancer le client/serveur. L’objectif est d’obtenir un « template » clair que vous pouvez adapter rapidement.
+This guide explains how to structure your own `Game/` folder, connect your scenes and game logic to the existing Engine, and run the client/server. The goal is to provide a clear template you can quickly adapt.
 
-<br****>
+<br>
 
-## Prérequis
-- Outils de build: `cmake`, un compilateur C++20 ou supérieur.
-- Dépendances gérées via `vcpkg` (déjà configuré par le projet).
-- Architecture générale du repo: `Engine/` (moteur), `Client/`, `Server/`, `Game/` et exemples `Game_SmashBros/`.
+## Prerequisites
+- Build tools: `cmake`, a C++20 (or newer) compiler.
+- Dependencies are managed via `vcpkg` (already configured by the project).
+- Repository layout: `Engine/` (engine), `Client/`, `Server/`, `Game/` and example `Game_SmashBros/`.
 
-## Vue d’ensemble de l’architecture
-- `Engine/` fournit: scènes de rendu, gestion d’entités, utilitaires de sérialisation, etc.
-- Un « jeu » est essentiellement un ensemble de scènes + logique:
-  - `Game/Scene/` contient vos scènes (menu, partie, salle d’attente, paramètres…).
-  - `Game/Game_logic/` contient la logique spécifique au gameplay (entités, comportements…).
-  - `Game/Assets/` contient vos ressources (sprites, sons, maps…).
+## Architecture Overview
+- `Engine/` provides: rendering scenes, entity management, serialization utilities, etc.
+- A “game” is a set of scenes + logic:
+  - `Game/Scene/` holds your scenes (menu, gameplay, waiting room, settings…).
+  - `Game/Game_logic/` holds your gameplay logic (entities, behaviors…).
+  - `Game/Assets/` holds your resources (sprites, audio, maps…).
 
-## Créer un nouveau dossier de jeu (minimum viable)
-Objectif: créer juste ce qu’il faut pour que le moteur compile et lance votre variante, sans dépendre d’un dossier `Game/` existant dans le repo.
+## Create a new game folder (minimum viable)
+Goal: create just what’s needed so the engine compiles and launches your variant, without relying on an existing `Game/` folder in the repo.
 
-Étapes essentielles:
-1) Arborescence minimale à créer
-   - À la racine, créez un dossier `Game_MonJeu/` avec cette structure:
+Essential steps:
+1) Minimal directory tree to create
+   - At repo root, create `Game_MyGame/` with this structure:
 ```
-Game_MonJeu/
+Game_MyGame/
   Assets/
     sprites/
   Game_logic/
@@ -39,91 +39,78 @@ Game_MonJeu/
     GameScene.cpp
 ```
 
-2) Contrats attendus par l’engine
-   - Conservez les noms de classes suivants: `SceneHandler`, `MenuScene`, `GameScene`.
-   - Chaque scène doit fournir au minimum: constructeur, `update()`, `render()`.
-   - `SceneHandler` doit créer la première scène (menu) et permettre la transition vers `GameScene`.
+2) Engine expectations (contracts)
+   - Keep these class names: `SceneHandler`, `MenuScene`, `GameScene`.
+   - Each scene must at least provide: constructor, `update()`, `render()`.
+   - `SceneHandler` must create the first scene (menu) and allow transition to `GameScene`.
 
-3) Chemins d’assets
-   - Dans `MenuScene.cpp` et `GameScene.cpp`, référencez vos fichiers via `Game_MonJeu/Assets/...` (ou des chemins relatifs équivalents valides à l’exécution).
+3) Asset paths
+   - In `MenuScene.cpp` and `GameScene.cpp`, reference your files via `Game_MyGame/Assets/...` (or other valid runtime paths).
 
-4) Logique de jeu minimale
-   - Implémentez `Rungame.hpp/.cpp` pour gérer l’état de base de la partie (ex: création du joueur, boucle de mise à jour de quelques entités).
+4) Minimal game logic
+   - Implement `Rungame.hpp/.cpp` to handle the basic game state (e.g., create the player and update a few entities each frame).
 
-5) Intégration CMake
-   - Si votre build sélectionne une variante de jeu, ajoutez l’inclusion de `Game_MonJeu/` dans les `CMakeLists.txt` comme un nouveau bloc de sources.
-   - Alternative simple: réutiliser les mêmes noms de cibles/fichiers que le jeu par défaut attendu par le build, mais pointant vers `Game_MonJeu/`.
-
-Avec ces 5 points, le projet démarre avec votre jeu minimal (menu → jeu) et reste compatible avec le reste du code, sans copier depuis un dossier `Game/` du repo.
-
-## Brancher vos scènes à l’Engine
-- Point d’entrée: `Engine/Rendering/scene/ASceneHandler.cpp` et votre `SceneHandler` dédié dans `Game_MonJeu/Scene/SceneHandler.cpp`.
-- Votre `SceneHandler` gère le cycle de vie: création, changement et rendu des scènes (menu → salle d’attente → jeu…).
-- Chaque scène expose généralement:
-  - un constructeur (init des ressources/état)
-  - `update()` pour la logique frame
-  - `render()` pour le dessin
-
-Exemple (idées clés à adapter, voir implémentations existantes):
-- `MenuScene` crée les boutons et transitions vers `RoomSelectScene`.
-- `WaitingScene`/`ServerWaitScene` gèrent la synchro réseau avec le serveur.
-- `GameScene` crée/drive la logique de partie (entités, collisions, projectiles…).
-
-## Logique de jeu (`Game_logic`)
-- `Rungame.hpp/.cpp` joue souvent le rôle d’orchestrateur gameplay.
-- Utilisez `Engine/Core` et `Engine/Utils` pour manipuler entités, composants et sérialisation.
-
-Bonnes pratiques:
-- Centralisez la configuration (tailles, vitesses, dégâts) dans des constantes ou des fichiers de données.
-- Limitez les dépendances directes avec le rendu: passez par des composants/systèmes.
-- Ajoutez des tests unitaires pour la logique pure quand c’est possible.
-
-## Intégration CMake
-- Le projet racine inclut déjà `Game/` et peut inclure d’autres variantes.
-- Si vous créez `Game_MonJeu/`, assurez-vous que les `CMakeLists.txt` concernés prennent en compte vos nouveaux fichiers.
-- Stratégies simples:
-  - Conserver les mêmes noms de cibles que `Game/` si vous remplacez le jeu par défaut.
-  - OU créer des options CMake (ex: `-DGAME_VARIANT=MonJeu`) et conditionner l’inclusion de `Game_MonJeu/`.
+5) CMake integration
+   - If your build selects a game variant, include `Game_MyGame/` in the `CMakeLists.txt` as a new sources block.
+   - Simple alternative: reuse the same target/file names expected by the default game, but make them point to `Game_MyGame/`.
 
 
-## Ressources (`Assets`)
-- Placez vos sprites dans `Game_MonJeu/Assets/sprites/...` et adaptez les chemins dans le code des scènes.
-- Vous pouvez définir vos entités via des fichiers JSON (par scène ou par niveau) pour décrire types, composants et paramètres (position, vitesse, PV, sprite, etc.). Ces JSON sont ensuite chargés/parsé via les utilitaires d’entités/sérialisation (voir `Engine/Utils`).
-- Gardez des noms explicites et des formats supportés par le moteur de rendu (Raylib dans `Engine/Rendering`).
-- Versionnez uniquement les assets nécessaires; évitez les très gros fichiers.
+## Hook your scenes into the Engine
+- Entry points: `Engine/Rendering/scene/ASceneHandler.cpp` and your dedicated `SceneHandler` in `Game_MyGame/Scene/SceneHandler.cpp`.
+- Your `SceneHandler` manages the lifecycle: create, switch, and render scenes (menu → waiting → game…).
+- Each scene typically exposes:
+  - a constructor (load resources/state)
+  - `update()` for per-frame logic
+  - `render()` for drawing
 
-## Réseau (client/serveur)
-- Côté code, l’essentiel des définitions partagées vit dans le dossier `Shared/` (messages, structures communes, constantes de protocole).
-- Deux types de connexion sont utilisés: TCP et UDP.
-  - TCP: pour les échanges fiables (connexion, états critiques, métadonnées).
-  - UDP: pour les mises à jour fréquentes et temps-réel (positions, inputs), avec latence réduite.
-- Les scènes d’attente (`WaitingScene`, `ServerWaitScene`) gèrent simplement la phase de connexion et la transition une fois prêt.
-- Le protocole peut être enrichi si besoin: ajoutez de nouveaux types de messages et structures dans `Shared/`, et adaptez `Client/` et `Server/` en conséquence.
 
-## Conseils d’architecture
-- Séparez strictement: scènes (navigation/présentation) vs gameplay (systèmes/entités).
-- Factorisez les utilitaires dans `Engine/Utils` plutôt que de dupliquer.
-- Restez cohérent avec les conventions des fichiers existants (nommage, includes dans `Scene/Include`, etc.).
-- Faites évoluer progressivement: commencez par une scène et une entité jouable, puis ajoutez ennemis/obstacles/projectiles.
+## Game logic (`Game_logic`)
+- `Rungame.hpp/.cpp` often orchestrates the gameplay.
+- Use `Engine/Core` and `Engine/Utils` to manipulate entities, components, and serialization.
 
-## Dépannage rapide
-- Crash au chargement: vérifier les chemins d’assets et que les fichiers existent.
-- Rien ne s’affiche: confirmer que `SceneHandler` crée bien la première scène (Menu) et appelle `render()`.
-- Problèmes d’input: vérifier le mapping clavier/souris utilisé par Raylib (voir `Engine/Rendering`).
-- Désync réseau: tracer l’envoi/réception et comparez les états sérialisés.
+Best practices:
+- Centralize configuration (sizes, speeds, damage) in constants or data files.
+- Avoid direct rendering coupling in logic; prefer components/systems.
+- Add unit tests for pure logic when possible.
 
-## Aller plus loin
-- Ajouter un système de configuration (difficulté, résolution) via `SettingsScene`.
-- Intégrer des niveaux via des fichiers (Tiled, JSON) et un parseur dédié.
-- Implémenter un système d’événements pour décorréler modules et scènes.
+## CMake Integration
+- The root project already includes `Game/` and can include other variants.
+- If you create `Game_MyGame/`, ensure the relevant `CMakeLists.txt` include your new files.
+- Common strategies:
+  - Keep the same target names as `Game/` if you replace the default game.
+  - Or add a `-DGAME_VARIANT=MyGame` option and conditionally include `Game_MyGame/`.
 
-<br>
+## Resources (`Assets`)
+- Put your sprites under `Game_MyGame/Assets/sprites/...` and update paths in your scene code.
+- You can define entities using JSON files (per scene or level) to describe types, components, and parameters (position, speed, HP, sprite, etc.). These JSON files are then loaded/parsed via the entity/serialization utilities (see `Engine/Utils`).
+- Use clear file names and formats supported by the rendering engine (Raylib in `Engine/Rendering`).
+- Only version the necessary assets; avoid very large files.
 
-## Compiler
-### Dépendances (Linux)
-- Installez les outils: compilateur C++, `cmake`, `ninja-build` (optionnel), `pkg-config`, `git`.
-- Installez les libs graphiques/X11 si nécessaire: `libxinerama-dev libxcursor-dev libxrandr-dev libxi-dev mesa-common-dev libgl1-mesa-dev`.
-- Initialisez les submodules: `git submodule update --init --recursive`.
+## Networking (client/server)
+- Shared definitions live under `Shared/` (messages, common structures, protocol constants).
+- Two connection types are used: TCP and UDP.
+  - TCP: reliable exchanges (connection, critical state, metadata).
+  - UDP: frequent, real-time updates (positions, inputs) with reduced latency.
+- Waiting scenes (`WaitingScene`, `ServerWaitScene`) handle the connection phase and transition when ready.
+- The protocol can be extended: add new message types and structures under `Shared/`, then update both `Client/` and `Server/` accordingly.
+
+## Architecture Tips
+- Keep scenes (navigation/presentation) separate from gameplay (systems/entities).
+- Factor utilities into `Engine/Utils` instead of duplicating code.
+- Stay consistent with existing conventions (naming, headers under `Scene/Include`, etc.).
+- Evolve gradually: start with one scene and a playable entity, then add enemies/obstacles/projectiles.
+
+## Quick Troubleshooting
+- Crash at load: check asset paths and file existence.
+- Nothing renders: ensure `SceneHandler` creates the first scene (Menu) and calls `render()`.
+- Input issues: verify Raylib input mapping (see `Engine/Rendering`).
+- Network desync: log send/receive paths and compare serialized states.
+
+## Compile
+### Dependencies (Linux)
+- Install tools: C++ compiler, `cmake`, `ninja-build` (optional), `pkg-config`, `git`.
+- Install graphics/X11 libs if needed: `libxinerama-dev libxcursor-dev libxrandr-dev libxi-dev mesa-common-dev libgl1-mesa-dev`.
+- Initialize submodules: `git submodule update --init --recursive`.
 
 ### Build (Linux)
 ```bash
@@ -133,7 +120,7 @@ cmake ..
 make
 ```
 
-Pour compiler les tests unitaires:
+Build unit tests:
 ```bash
 make tu
 ```
@@ -147,12 +134,13 @@ cmake --build . --config Debug
 cd Debug
 ```
 
-### Lancement (Linux)
-- Serveur: `./rtype_server [PORT]`
+### Run (Linux)
+- Server: `./rtype_server [PORT]`
 - Client: `./rtype_client [IP] [PORT] [NAME]`
 
-Exemple:
+Example:
 ```bash
 ./rtype_server 4242
 ./rtype_client 127.0.0.1 4242 Paco
 ```
+
