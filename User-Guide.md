@@ -30,16 +30,15 @@ The game communicates through a **custom UDP protocol**, described in the techni
 | ASIO | 1.28+ | Networking (UDP) |
 
 ---
-
 ## 3️⃣ Installation
 
-**Clone the repository**<br>
+**📦 Clone the repository**  
 ```bash
 git clone git@github.com:Anthoche/R-type.git
 cd R-type
 ```
 
-**Build the project**<br>
+**🛠️ Build the project (Linux)**  
 ```bash
 mkdir build
 cd build
@@ -47,24 +46,31 @@ cmake ..
 make
 ```
 
-**Binary output**<br>
-After compilation, you will find the executables here:
-```
-r-type_server
-r-type_client
+**🪟 Build the project (Windows)**  
+```bash
+mkdir build
+cd build
+cmake .. -G "Visual Studio 17 2022"
+cmake --build . --config Debug
+cd Debug
 ```
 
-**(Optional) Clean build**<br>
-inside folder build do:
+**📁 Binary output**  
+After compilation, you will find the executables here:
+```
+rtype_server
+rtype_client
+```
+
+**🧹 (Optional) Clean build**  
+Inside the `build` folder:
 ```bash
 rm -rf * && cmake .. && make
 ```
-
 ---
-
 ## 4️⃣ Launch Instructions
 
-**🖥️ Start the Server**<br>
+**🖥️ Start the Server (Linux / macOS)**  
 Run the server first:
 ```bash
 ./r-type_server <server_port>
@@ -72,7 +78,9 @@ Run the server first:
 The server listens on UDP port **4242** by default.  
 You can specify another port as an argument.
 
-**🎮 Start the Client**<br>
+---
+
+**🎮 Start the Client (Linux / macOS)**  
 Then, connect from one or more clients:
 ```bash
 ./r-type_client <server_ip> <server_port> <name>
@@ -80,10 +88,31 @@ Then, connect from one or more clients:
 
 Example:
 ```bash
-./rtype_server 4242
-./rtype_client 127.0.0.1 4242 Paco
+./r-type_server 4242
+./r-type_client 127.0.0.1 4242 Paco
 ```
 
+---
+
+**🪟 Windows Execution**  
+If you compiled with Visual Studio (see build section), navigate to the `Debug/` folder:
+
+```bash
+cd build/Debug
+```
+
+Then run the executables:
+
+```bash
+./r-type_server.exe <server_port>
+./r-type_client.exe <server_ip> <server_port> <name>
+```
+
+Example:
+```bash
+./r-type_server.exe 4242
+./r-type_client.exe 127.0.0.1 4242 Paco
+```
 ---
 
 ## 5️⃣ Gameplay Overview
