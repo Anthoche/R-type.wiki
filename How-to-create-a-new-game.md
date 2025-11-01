@@ -106,6 +106,8 @@ Best practices:
 - Input issues: verify Raylib input mapping (see `Engine/Rendering`).
 - Network desync: log send/receive paths and compare serialized states.
 
+<br>
+
 ## Compile
 ### Dependencies (Linux)
 - Install tools: C++ compiler, `cmake`, `ninja-build` (optional), `pkg-config`, `git`.
