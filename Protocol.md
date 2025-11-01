@@ -1,225 +1,260 @@
 <div align="center">
-    <h1>R-Type UDP Protocol Specification (Informational)</h1>
+  <h1>R-Type UDP Protocol Specification (v2025)</h1>
+  <p><i>Updated protocol reference for the multiplayer R-Type project</i></p>
 </div>
-<br>
-
-## 1. INTRODUCTION
-This document specifies the custom UDP-based protocol used by the R-Type\
-multiplayer game. The protocol defines messages exchanged between clients\
-and the game server, including player state updates, game object management,\
-and score tracking.
-
-The protocol runs over UDP [RFC768].
 
 ---
 
-## 2. CONVENTIONS
-The key words "MUST", "MUST NOT", "SHOULD", and "MAY" are interpreted as\
-described in [RFC2119].
+## 1 Introduction
 
-- All multi-byte integer fields are transmitted in **network byte order**\
-  (big-endian).  
-- Integer values are transmitted as the **IEEE-754 bit representation\
-  stored in a 32-bit unsigned integer**.  
-- Strings (`clientName`, `jsonData`) are **null-terminated**.  
+This document defines the **custom UDP-based protocol** used by the R-Type game.  
+It covers all message types, data structures,<br> and synchronization mechanisms exchanged between the **client** and **server**.
 
----
+The protocol ensures **fast, lightweight communication**<br> optimized for **real-time gameplay** and **multiplayer synchronization**.
 
-## 3. PROTOCOL OVERVIEW
-- **Transport:** UDP  
-- **Server tick rate:** 60 Hz (~16 ms per tick)  
-- **Server model:** authoritative; broadcasts state to all clients  
-- **Client model:** send inputs; receive updates and render state  
+Transport layer: **UDP** ([RFC768])
 
 ---
 
-## 4. MESSAGE TYPES
-The `MessageType` field is a one-byte unsigned integer (`uint8_t`).  
+## 2 Conventions
 
-| Name                   | Value | Direction       | Description                 |
-|------------------------|-------|----------------|-----------------------------|
-| ClientHello            | 0     | Client → Server | Join request; client name   |
-| ServerAssignId         | 1     | Server → Client | Assigns a client ID         |
-| GameStart              | 2     | Server → Client | Indicates game start        |
-| ClientInput            | 3     | Client → Server | Contains input (X, Y)      |
-| StateUpdate            | 4     | Server → Client | Player positions            |
-| EnemySpawn             | 5     | Server → Client | Spawn enemy entity          |
-| EnemyUpdate            | 6     | Server → Client | Update enemy state          |
-| EnemyDespawn           | 7     | Server → Client | Remove enemy entity         |
-| ObstacleSpawn          | 8     | Server → Client | Spawn obstacle              |
-| ObstacleDespawn        | 9     | Server → Client | Remove obstacle             |
-| ClientShoot            | 10    | Client → Server | Player shoot                |
-| ProjectileSpawn        | 11    | Server → Client | Spawn projectile            |
-| ProjectileUpdate       | 12    | Server → Client | Update projectile           |
-| ProjectileDespawn      | 13    | Server → Client | Remove projectile           |
-| EnemyProjectileSpawn   | 14    | Server → Client | Spawn enemy projectile      |
-| EnemyProjectileUpdate  | 15    | Server → Client | Update enemy projectile     |
-| EnemyProjectileDespawn | 16    | Server → Client | Remove enemy projectile     |
-| EntityData             | 17    | Server → Client | ECS entity synchronization  |
-| SceneState             | 18    | Client → Server | Client scene (menu/game)    |
-| PlayerDeath            | 19    | Server → Client | Player death notification   |
-| PlayerHealth           | 20    | Server → Client | Update player health        |
-| GlobalScore            | 21    | Server → Client | Update global score         |
-| IndividualScore        | 22    | Server → Client | Update player score         |
+The key words **"MUST"**, **"MUST NOT"**, **"SHOULD"**,<br> and **"MAY"** are interpreted as described in [RFC2119].
+
+### General Rules
+
+- Multi-byte integers are transmitted in **network byte order** (big-endian).  
+- int are transmitted as **IEEE-754 32-bit binary patterns** stored in unsigned integers.  
+- Strings (`clientName`, `jsonData`, etc.) are **null-terminated UTF-8**.  
+- Every packet begins with a **MessageType (`uint8_t`)** field.  
+- Clients and servers **MUST tolerate packet loss** due to UDP’s unreliability.
 
 ---
 
-## 5. PROTOCOL OPERATION
+## 3 Protocol Overview
 
-### 5.1 Connection Phase
-1. Client sends a `ClientHello`.  
-2. Server responds with `ServerAssignId`.  
-
-### 5.2 Game Start
-- When all required clients are connected, server broadcasts `GameStart`.  
-
-### 5.3 Game Loop
-1. Clients send `ClientInput` and/or `ClientShoot`.  
-2. Server integrates input and broadcasts `StateUpdate`, `EnemySpawn/Update/Despawn`,\
-   `ProjectileSpawn/Update/Despawn`, etc.  
-3. Server may also broadcast `ObstacleSpawn` and `ObstacleDespawn`.  
-
-### 5.4 Tick Timing
-- Server runs at a fixed 16 ms tick interval.  
-- Clients **SHOULD tolerate packet loss**.  
+| Property | Description |
+|-----------|-------------|
+| **Transport Layer** | UDP |
+| **Server Model** | Authoritative |
+| **Client Model** | Sends inputs, receives updates |
+| **Synchronization** | Position, velocity, entities, chat |
 
 ---
 
-## 6. RELIABILITY
-- UDP does **not guarantee delivery, ordering, or duplication protection**.  
-- Applications **MUST tolerate message loss, reordering, and duplication**.  
+## 4 Message Types
+
+The `MessageType` field (`uint8_t`) identifies the purpose of each packet.  
+Below is the updated list from the `protocol.hpp` source file.
+
+| Name                     | Value | Direction       | Description |
+|--------------------------|-------|----------------|-------------|
+| `ClientHello`            | 0     | Client → Server | Initial greeting with player name |
+| `ClientRoomIdAsk`        | 1     | Client → Server | Request to join a specific room |
+| `ClientRoomCreate`       | 2     | Client → Server | Create a new room |
+| `ServerRoomAssignId`     | 3     | Server → Client | Confirms assigned room ID |
+| `ClientConfirmStart`     | 4     | Client → Server | Client confirms readiness |
+| `ClientFetchRooms`       | 5     | Client → Server | Request list of available rooms |
+| `ServerSendRooms`        | 6     | Server → Client | Sends list of rooms as JSON |
+| `ServerSetClientConfirmed` | 7   | Server → Client | Marks client as ready |
+| `ServerSetRoomReady`     | 8     | Server → Client | Indicates room is ready to start |
+| `ServerAssignId`         | 9     | Server → Client | Assigns unique client ID |
+| `ClientLeaveRoom`        | 10    | Client → Server | Client leaves a room |
+| `GameStart`              | 11    | Server → Client | Start of gameplay session |
+| `ClientInput`            | 12    | Client → Server | Player input (directional / action) |
+| `StateUpdate`            | 13    | Server → Client | Update player position/state |
+| `EnemySpawn`             | 14    | Server → Client | Spawn a new enemy entity |
+| `EnemyUpdate`            | 15    | Server → Client | Update enemy position/state |
+| `EnemyDespawn`           | 16    | Server → Client | Remove enemy entity |
+| `ObstacleSpawn`          | 17    | Server → Client | Spawn obstacle (with size, velocity) |
+| `ObstacleUpdate`         | 18    | Server → Client | Update obstacle state |
+| `ObstacleDespawn`        | 19    | Server → Client | Remove obstacle |
+| `ClientShoot`            | 20    | Client → Server | Shoot projectile |
+| `ProjectileSpawn`        | 21    | Server → Client | Spawn player projectile |
+| `ProjectileUpdate`       | 22    | Server → Client | Update projectile position |
+| `ProjectileDespawn`      | 23    | Server → Client | Remove projectile |
+| `EnemyProjectileSpawn`   | 24    | Server → Client | Spawn enemy projectile |
+| `EnemyProjectileUpdate`  | 25    | Server → Client | Update enemy projectile |
+| `EnemyProjectileDespawn` | 26    | Server → Client | Remove enemy projectile |
+| `BossDeath`              | 27    | Server → Client | Notify defeat of a boss |
+| `ElementSpawn`           | 28    | Server → Client | Spawn pattern element |
+| `ElementUpdate`          | 29    | Server → Client | Update pattern element |
+| `ElementDespawn`         | 30    | Server → Client | Remove pattern element |
+| `EndlessMode`            | 31    | Both           | Synchronize endless mode setting |
+| `EntityData`             | 32    | Server → Client | Send full ECS entity data as JSON |
+| `PlayerWeaponUpdate`     | 33    | Both           | Update/sync weapon selection |
+| `PlayerSkinUpdate`       | 34    | Both           | Update/sync skin selection |
+| `SceneState`             | 35    | Client → Server | Notify current scene (menu/game) |
+| `PlayerDeath`            | 36    | Server → Client | Notify player death |
+| `PlayerHealth`           | 37    | Server → Client | Update player health |
+| `InitialHealth`          | 38    | Client → Server | Send initial health to server |
+| `GlobalScore`            | 39    | Server → Client | Update global team score |
+| `IndividualScore`        | 40    | Server → Client | Update player score |
+| `ChatMessage`            | 41    | Both           | Chat message exchange |
+
 
 ---
 
-## 7. SECURITY CONSIDERATIONS
-- Protocol is vulnerable to **packet spoofing, replay attacks, amplification**.  
-- Implementations **SHOULD validate client input** and **apply rate limiting**.  
+## 5 Core Structures
+
+### Utility Enums
+
+| Enum | Values |
+|------|---------|
+| `InputCode` | `Up`, `Down`, `Left`, `Right`, `J`, `K`, `Unknown` |
+| `SceneState` | `MENU`, `GAME`, `UNKNOWN` |
 
 ---
 
-## 8. ENCODING AND DECODING
-- All integers transmitted in IEEE-754 bits stored as `uint32_t`.  
-- All multi-byte integers are big-endian.  
-- Strings are null-terminated; unused buffer space ignored.  
-- Every message starts with a `MessageType` (`uint8_t`).    
-
----
-
-## 9. MESSAGE FLOW DIAGRAM
+## 6 Communication Flow
 
 ```mermaid
 sequenceDiagram
     participant C as Client
     participant S as Server
 
-    %% Connection phase
     C->>S: ClientHello(clientName)
     S-->>C: ServerAssignId(clientId)
-    S-->>C: GameStart(clientCount)
+    C->>S: ClientRoomCreate / ClientRoomIdAsk
+    S-->>C: ServerRoomAssignId(roomId)
+    C->>S: ClientConfirmStart(roomId)
+    S-->>C: ServerSetClientConfirmed / ServerSetRoomReady
 
-    loop Game Loop (tick 16ms)
-        %% Client inputs
-        C->>S: ClientInput(clientId, inputX, inputY)
-        C->>S: ClientShoot(clientId)
+    S-->>C: GameStart(clientCount, roomId)
 
-        %% Server updates clients
-        S-->>C: StateUpdate(clientId, posX, posY)
-        
-        %% Enemy lifecycle
-        S-->>C: EnemySpawn(enemyId, posX, posY, velX, velY)
-        S-->>C: EnemyUpdate(enemyId, posX, posY)
-        S-->>C: EnemyDespawn(enemyId)
+    loop Game Loop (60Hz)
+        C->>S: ClientInput(clientId, InputCode, isPressed)
+        C->>S: ClientShoot(clientId, shootPos)
+        C->>S: PlayerWeaponUpdate / PlayerSkinUpdate
 
-        %% Player projectiles
-        S-->>C: ProjectileSpawn(projectileId, ownerId, posX, posY, velX, velY)
-        S-->>C: ProjectileUpdate(projectileId, posX, posY)
-        S-->>C: ProjectileDespawn(projectileId)
+        S-->>C: StateUpdate(clientId, pos)
+        S-->>C: EnemySpawn / EnemyUpdate / EnemyDespawn
+        S-->>C: ElementSpawn / ElementUpdate / ElementDespawn
+        S-->>C: ObstacleSpawn / ObstacleUpdate / ObstacleDespawn
 
-        %% Enemy projectiles
-        S-->>C: EnemyProjectileSpawn(projectileId, ownerId, posX, posY, velX, velY)
-        S-->>C: EnemyProjectileUpdate(projectileId, posX, posY)
-        S-->>C: EnemyProjectileDespawn(projectileId)
+        S-->>C: ProjectileSpawn / ProjectileUpdate / ProjectileDespawn
+        S-->>C: EnemyProjectileSpawn / EnemyProjectileUpdate / EnemyProjectileDespawn
 
-        %% Obstacles
-        S-->>C: ObstacleSpawn(obstacleId, posX, posY, width, height)
-        S-->>C: ObstacleDespawn(obstacleId)
-
-        %% Player stats
-        S-->>C: PlayerHealth(clientId, currentHealth, maxHealth)
-        S-->>C: GlobalScore(totalScore)
-        S-->>C: IndividualScore(clientId, score)
+        S-->>C: PlayerHealth / PlayerDeath / GlobalScore / IndividualScore
+        S-->>C: EntityData(json)
+        C->>S: SceneState(clientId, scene)
     end
 
-    %% Player death
-    S-->>C: PlayerDeath(clientId)
-
-    %% Entity synchronization
-    S-->>C: EntityData(dataLength, jsonData)
-
-    %% Scene updates (from client)
-    C->>S: SceneState(clientId, scene)
-
+    S-->>C: BossDeath(bossId)
+    C->>S: ChatMessage(senderId, message)
+    S-->>C: ChatMessage(relay)
 ```
-
---- 
-
-## 10. REFERENCES
-[RFC768] User Datagram Protocol (UDP).
-
-[RFC2119] Key words for use in RFCs to indicate requirement levels.
 
 ---
 
-## 11. Global Architecture (UML)
+## 7 Security Considerations
 
-Here is the overall structure of the R-Type project :
+Because the protocol operates over UDP:
+
+- **No authentication or encryption** by default.  
+- Clients and servers **MUST validate all incoming data**.  
+- **Rate limiting** should be applied to prevent spam or DoS.  
+- Chat messages should be **sanitized** before broadcast.
+
+---
+
+## 8 Encoding Rules
+
+| Type | Encoding |
+|-------|----------|
+| `int` | IEEE-754 binary as `uint32_t` |
+| `int16`, `int32`, `uint32` | Big-endian order |
+| `string` | Null-terminated UTF-8 |
+| `bool` | 0 or 1 (`uint8_t`) |
+| `enum` | Sent as its underlying numeric type |
+
+Every packet begins with:
+
+```cpp
+struct PacketHeader {
+    MessageType type; // uint8_t
+};
+```
+
+Followed by the corresponding message structure.
+
+---
+
+## 9 Global Architecture (UML)
 
 ```mermaid
 graph TD
-
-    subgraph Client
-        R1[Input Handler]
-        R2[Renderer]
-        R3[Network Client]
-        R4[Game State Cache]
+    %% Client
+    subgraph Client["Client"]
+        C1[Input Handler]
+        C2[Renderer]
+        C3[UDP Client]
+        C4[State Cache]
+        C5[Chat UI]
     end
 
-    subgraph Server
-        S1[Network Handler]
-        S2[Game Logic]
-        S3[ECS Engine]
-        S4[Physics & Collisions]
+    %% Server
+    subgraph Server["Server"]
+        S1[UDP Server]
+        S2[Room Manager]
+        S3[Game Logic]
+        S4[ECS Engine]
+        S5[Physics & Collisions]
     end
 
-    subgraph Shared
+    %% Shared
+    subgraph Shared["Shared Library"]
         SH1[Protocol Definitions]
-        SH2[Common Structures]
+        SH2[Entity Components]
+        SH3[Serialization Helpers]
     end
 
-    R3 <--> |UDP Packets| S1
+    %% Client <> Server UDP communication
+    C3 <--> |"UDP Packets / Messages"| S1
 
-    R3 --> SH1
-    R3 --> SH2
+    %% Client uses shared library
+    C1 --> C4
+    C4 --> C2
+    C4 <--> C3
+    C3 --> SH1
+    C5 --> C3
+    C5 --> SH1
+
+    %% Server uses shared library
     S1 --> SH1
-    S1 --> SH2
+    S2 <--> S3
+    S3 <--> S4
+    S4 --> S5
+    S5 --> S4
+    S2 --> S1
+    S1 --> |"EntityData / Updates"| C3
 
-    S2 --> S3
-    S3 --> S4
-    S4 --> S3
+    %% Shared internal
+    SH1 --> SH2
+    SH1 --> SH3
+    SH2 --> SH3
 
-    R1 --> R4
-    R4 --> R2
-    R4 --> R3
+    %% Classes
+    classDef client fill:#B3E5FC,stroke:#0288D1,stroke-width:1px,color:#000000;
+    classDef server fill:#FFCDD2,stroke:#C62828,stroke-width:1px,color:#000000;
+    classDef shared fill:#C8E6C9,stroke:#2E7D32,stroke-width:1px,color:#000000;
 
-    S2 --> |World updates| S1
-    S1 --> |Entity states| R3
-    R3 --> |Display data| R2
-
-    classDef client fill:#B3E5FC,stroke:#0288D1,stroke-width:1px,color:#000;
-    classDef server fill:#FFCDD2,stroke:#C62828,stroke-width:1px,color:#000;
-    classDef shared fill:#C8E6C9,stroke:#2E7D32,stroke-width:1px,color:#000;
-
-    class R1,R2,R3,R4 client;
-    class S1,S2,S3,S4 server;
-    class SH1,SH2 shared;
+    class C1,C2,C3,C4,C5 client;
+    class S1,S2,S3,S4,S5,S6 server;
+    class SH1,SH2,SH3 shared;
 ```
+
+---
+
+## 10 References
+
+- [RFC768] – *User Datagram Protocol (UDP)*  
+- [RFC2119] – *Key words for use in RFCs to Indicate Requirement Levels*  
+- [ASIO C++ Library](https://think-async.com/)  
+- [Raylib](https://www.raylib.com/)  
+- R-Type Team, *Epitech 2025 Project*
+
+---
+
+<div align="center">
+  <sub>© 2025 R-Type Project — Multiplayer UDP Protocol Specification</sub>
+</div>
