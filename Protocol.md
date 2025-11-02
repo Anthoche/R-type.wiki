@@ -25,7 +25,7 @@ The key words **"MUST"**, **"MUST NOT"**, **"SHOULD"**,<br> and **"MAY"** are in
 - Multi-byte integers are transmitted in **network byte order** (big-endian).  
 - int are transmitted as **IEEE-754 32-bit binary patterns** stored in unsigned integers.  
 - Strings (`clientName`, `jsonData`, etc.) are **null-terminated UTF-8**.  
-- Every packet begins with a **MessageType (`uint8_t`)** field.  
+- Every packet begins with a **MessageType (stored as an unsigned 8 bits integer)** field.  
 - Clients and servers **MUST tolerate packet loss** due to UDP’s unreliability.
 
 ---
@@ -43,7 +43,7 @@ The key words **"MUST"**, **"MUST NOT"**, **"SHOULD"**,<br> and **"MAY"** are in
 
 ## 4 Message Types
 
-The `MessageType` field (`uint8_t`) identifies the purpose of each packet.  
+The `MessageType` field (stored as an unsigned 8 bits integer) identifies the purpose of each packet.  
 Below is the updated list from the `protocol.hpp` source file.
 
 | Name                     | Value | Direction       | Description |
@@ -161,17 +161,17 @@ Because the protocol operates over UDP:
 
 | Type | Encoding |
 |-------|----------|
-| `int` | IEEE-754 binary as `uint32_t` |
+| `int` | IEEE-754 binary as an unsigned 32 bits integer |
 | `int16`, `int32`, `uint32` | Big-endian order |
 | `string` | Null-terminated UTF-8 |
-| `bool` | 0 or 1 (`uint8_t`) |
+| `bool` | 0 or 1 (stored as an unsigned 8 bits integer) |
 | `enum` | Sent as its underlying numeric type |
 
-Every packet begins with:
+For exemple in c++, every packet begins with:
 
 ```cpp
 struct PacketHeader {
-    MessageType type; // uint8_t
+    MessageType type; // unsigned 8 bits integer (uint8_t)
 };
 ```
 
