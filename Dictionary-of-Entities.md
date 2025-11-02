@@ -1,4 +1,4 @@
-# 📘 Entity Wiki (R-Type)
+# 📘 Dictionary of Entities
 
 <br>
 
