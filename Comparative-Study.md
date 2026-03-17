@@ -22,19 +22,28 @@
 
 ### Accessibility focus
 
-For this project, accessibility mainly concerns:  
+**Accessibility was a real selection criterion for this project, not an afterthought.**  
+For R-Type, accessibility mainly concerns:  
 - keyboard and gamepad navigation in menus,  
 - readable text and contrasted interfaces,  
 - clear visual feedback on selection and interaction,  
-- cross-platform input consistency.
+- cross-platform input consistency,  
+- the ability to build simple and understandable interfaces without excessive UI complexity.
 
-From that angle, Raylib was a good compromise: it does not provide "turnkey accessibility", but it gives direct control over text rendering, colors, focus states and controller input. That matches our implementation, where menu navigation and hover/selection feedback are coded explicitly in scenes.
+**Comparative conclusion on accessibility:**  
+- `Raylib` was retained because it gives direct control over text rendering, colors, focus states and controller input.  
+- `SFML` was a credible alternative, especially for text and event handling, but less aligned with our rendering/prototyping approach.  
+- `SDL2/3` was technically solid, but more costly to use for the same level of UI readability and polish in the time available.  
+- `GLFW` was discarded for this need because it is too low-level for accessible menus and HUD work without adding extra layers.
+
+From that angle, Raylib was the best compromise between accessibility, implementation speed and technical simplicity. That matches our implementation, where menu navigation, hover states and selection feedback are coded explicitly in scenes.
 
 **Chosen: Raylib**
 
 Raylib was selected for its simplicity, cross-platform support, and fast prototyping capabilities.  
 It provides a clean API and everything needed for rendering, text, input and audio without heavy boilerplate.  
-It is also well aligned with our need to build custom menus, readable HUD elements and explicit keyboard/gamepad navigation.
+It is also well aligned with our need to build custom menus, readable HUD elements and explicit keyboard/gamepad navigation.  
+In other words, accessibility constraints reinforced the choice instead of only following the rendering constraints.
 
 **Main drawback of the choice:**  
 Raylib is intentionally lightweight, so accessibility patterns are not built in. The team must implement focus management, input alternatives, text sizing and contrast discipline itself.
