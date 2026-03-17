@@ -1,4 +1,4 @@
-# C7 - Security Study of Benchmarked Technologies
+Security Study of Benchmarked Technologies
 
 This page complements the **[Comparative Study](Comparative-Study)** by presenting a recent overview of known security vulnerabilities for each benchmarked technology, along with the mitigations applied in our R-Type project.
 
