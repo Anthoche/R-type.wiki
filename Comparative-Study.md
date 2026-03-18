@@ -191,39 +191,7 @@ Selected stack: **Raylib + GLFW** | **Asio** | **nlohmann-json** | **GoogleTest*
 
 ---
 
-## 5. Prototype Work and Tradeoffs
-
-The repository shows an actual prototyping path with `Game_smash/` and the final `Game/` implementation. This is important to justify iterative design choices.
-
-### Prototype 1: rapid gameplay and scene validation (`Game_smash`)
-
-**Advantages:**  
-- fast to build and test,  
-- useful to validate menus, rooms and scene flow,  
-- good support for trying UI interactions and game feel.
-
-**Disadvantages:**  
-- visual consistency is lower,  
-- naming and structure are more prototype-oriented,  
-- less polished theming and weaker long-term maintainability.
-
-### Prototype 2: consolidated production version (`Game`)
-
-**Advantages:**  
-- cleaner presentation layer,  
-- shared visual theme,  
-- more maintainable scene code for the delivered version.
-
-**Disadvantages:**  
-- more structure means slower iteration than the initial prototype,  
-- polish work increases implementation time,  
-- each UX improvement requires more consistency checks across scenes.
-
-This progression is coherent with the project constraints: prototype fast, validate the core flow, then consolidate into a more maintainable production branch.
-
----
-
-## 6. Persistence Choice: Why JSON
+## 5. Persistence Choice: Why JSON
 
 The project stores level descriptions, entity parameters and part of the serialized game state in JSON files.
 
@@ -251,7 +219,7 @@ For R-Type, these drawbacks are acceptable because JSON is mainly used for confi
 
 ---
 
-## 7. References
+## 6. References
 
 - **[Raylib](https://www.raylib.com/)**  
 - **[SFML](https://www.sfml-dev.org/)**  
